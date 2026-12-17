@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Blender와 hifipushie로 만든 4족 여우 GLB. 브라우저에서 회전, 확대하고 걷기와 달리기를 재생해 보세요.">
+<meta name="theme-color" content="#151a18">
+<title>4족 여우 3D 데모 | hifipushie-skill</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<style>
+@font-face{font-family:"Demo Korean";src:url("./noto-kr-demo.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+*{box-sizing:border-box} :root{color-scheme:dark;font-family:"Demo Korean",system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#fff9ed;background:#151a18;--muted:#c0c9bf;--line:#46524a;--gold:#ffc884}
+body{margin:0} main{width:min(calc(100% - 48px),1152px);margin:auto;padding:36px 0 24px} a{color:var(--gold);text-underline-offset:5px} h1,h2,p{margin:0} .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:22px;border-bottom:1px solid var(--line)} .brand,.kicker,.index{font-size:.75rem;font-weight:750;letter-spacing:.12em} .brand{color:#e4e8dd} .index{color:#c4d3c7} .intro{padding:26px 0 22px} .kicker{color:var(--gold)} h1{font-size:clamp(2.25rem,5vw,4.25rem);letter-spacing:-.06em;line-height:1.1;margin:.24em 0 .22em} .intro p:last-child,.muted{color:var(--muted);line-height:1.55} .grid{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px;align-items:stretch}
+.stage,.panel{border:1px solid var(--line);border-radius:18px;overflow:hidden} .stage{display:grid;grid-template-rows:1fr auto;min-width:0;background:#202a25} model-viewer{display:block;width:100%;height:clamp(340px,49vh,535px);background:radial-gradient(ellipse at 52% 42%,#6e8378,#44574d 55%,#283730 100%);--poster-color:transparent} .stage-foot{padding:12px 16px;background:#202a25;color:var(--muted);font-size:.84rem;line-height:1.55}
+.panel{padding:20px;background:#212923;display:flex;flex-direction:column;gap:17px} h2{font-size:1.07rem} .status{min-height:1.45em;font-size:.84rem} .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px} button{font:inherit;font-size:.9rem;font-weight:650;min-height:44px;border:1px solid #627169;background:#303d35;color:inherit;border-radius:9px;cursor:pointer} button:disabled{opacity:.52;cursor:default} button[aria-pressed=true]{background:var(--gold);color:#231b11;border-color:var(--gold)} button:hover:not(:disabled):not([aria-pressed=true]){background:#405148} button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px} .stats{border-top:1px solid var(--line);padding-top:14px;margin:0;display:grid;gap:8px} .stats div{display:flex;justify-content:space-between;gap:8px;font-size:.85rem} dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700} .panel-note{font-size:.82rem} .footer{color:var(--muted);font-size:.82rem;margin-top:17px;display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:680px){main{width:calc(100% - 28px);padding-top:19px} .top{padding-bottom:14px} .intro{padding:19px 0 14px} .intro p:last-child{font-size:.92rem} .grid{grid-template-columns:minmax(0,1fr);gap:10px} model-viewer{height:clamp(248px,35vh,350px)} .stage-foot{font-size:.75rem;padding:8px 12px} .panel{padding:14px;gap:12px} .controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:7px 0} button{font-size:.79rem} .stats{padding-top:10px} .footer{margin-top:12px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="brand">HIFIPUSHIE / 3D 데모</span><a class="index" href="https://github.com/sigco3111/hifipushie-skill">저장소 ↗</a></div>
+  <header class="intro"><p class="kicker">비인간형 리깅 샘플 · 01</p><h1>4족 여우</h1><p>Blender와 hifipushie로 만든 여우의 형태와 걸음을 살펴보세요.</p></header>
+  <div class="grid">
+    <section class="stage" aria-label="여우 3D 뷰어">
+      <model-viewer src="./fox.glb" alt="별도 눈 메시와 긴 꼬리가 있는 회백색 여우의 3D 모델" camera-controls touch-action="pan-y" interaction-prompt="none" camera-orbit="64deg 78deg auto" shadow-intensity="0.9" exposure="1.05" loading="eager"></model-viewer>
+      <p class="stage-foot">드래그로 회전 · 휠 또는 두 손가락으로 확대·축소</p>
+    </section>
+    <aside class="panel" aria-labelledby="animation-heading">
+      <div>
+        <h2 id="animation-heading">애니메이션</h2>
+        <div class="controls" role="group" aria-label="재생과 카메라 조작">
+          <button type="button" data-clip="Walk" aria-pressed="false" disabled>걷기</button>
+          <button type="button" data-clip="Run" aria-pressed="false" disabled>달리기</button>
+          <button type="button" id="pause" disabled>일시정지</button>
+          <button type="button" id="reset" aria-label="카메라 초기화" disabled>시점 복원</button>
+        </div>
+        <p class="status muted" id="status" role="status">모델 불러오는 중…</p>
+      </div>
+      <dl class="stats">
+        <div><dt>삼각형</dt><dd>18,000개</dd></div>
+        <div><dt>스킨 조인트</dt><dd>27개</dd></div>
+        <div><dt>GLB 크기</dt><dd>1.21 MB</dd></div>
+        <div><dt>루프 길이</dt><dd>1.20초 / 0.64초</dd></div>
+      </dl>
+      <p class="panel-note muted">걷기와 달리기는 제자리에서 반복합니다. 털 무늬는 적용하지 않은 리깅 샘플입니다.</p>
+    </aside>
+  </div>
+  <footer class="footer"><a href="./fox.glb" download>GLB 다운로드</a><a href="https://github.com/joeleaver/hifipushie">원본 hifipushie</a><a href="./LICENSE-upstream.txt">원본 라이선스</a></footer>
+  <noscript><p>3D 뷰어를 사용하려면 JavaScript를 켜 주세요.</p></noscript>
+</main>
+<script>
+const model = document.querySelector('model-viewer');
+const clips = [...document.querySelectorAll('[data-clip]')];
+const pause = document.querySelector('#pause');
+const reset = document.querySelector('#reset');
+const status = document.querySelector('#status');
+let initialOrbit;
+const timeout = setTimeout(() => {
+  if (!model.loaded) status.textContent = '로딩이 지연되고 있습니다. 연결과 WebGL 설정을 확인하거나 아래에서 GLB를 받으세요.';
+}, 15000);
+model.addEventListener('load', () => {
+  clearTimeout(timeout);
+  initialOrbit = model.getCameraOrbit();
+  for (const button of clips) button.disabled = !model.availableAnimations.includes(button.dataset.clip);
+  reset.disabled = false;
+  status.textContent = '정지 자세 · 동작을 선택하세요';
+});
+model.addEventListener('error', () => {
+  clearTimeout(timeout);
+  status.textContent = '3D 모델을 불러오지 못했습니다. 아래 링크에서 GLB를 받을 수 있습니다.';
+});
+for (const button of clips) button.addEventListener('click', () => {
+  for (const other of clips) other.setAttribute('aria-pressed', String(other === button));
+  model.animationName = button.dataset.clip;
+  model.currentTime = 0;
+  model.play({ repetitions: Infinity });
+  pause.disabled = false;
+  status.textContent = `${button.textContent} 재생 중`;
+});
+pause.addEventListener('click', () => {
+  model.pause();
+  for (const button of clips) button.setAttribute('aria-pressed', 'false');
+  pause.disabled = true;
+  status.textContent = '일시정지 · 동작을 누르면 처음부터 재생';
+});
+reset.addEventListener('click', () => {
+  if (!initialOrbit) return;
+  model.cameraOrbit = `${initialOrbit.theta}rad ${initialOrbit.phi}rad ${initialOrbit.radius}m`;
+  model.cameraTarget = 'auto auto auto';
+  model.fieldOfView = 'auto';
+  model.jumpCameraToGoal();
+});
+</script>
+</body>
+</html>
