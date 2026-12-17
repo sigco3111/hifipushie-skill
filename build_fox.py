@@ -3,6 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
+from animate_fox import add_gaits
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -13,6 +15,15 @@ def main():
     from hifipushie.tools_model import put_model
 
     spec = json.loads((args.checkout / "examples/fox.json").read_text())
+    # Carving bowls into the body and welding the eyes produced torn-looking rims.
+    # Keep the skull continuous, and export the eyes as smooth, separately skinned parts.
+    spec["blobs"].pop("eye_socket.L", None)
+    spec["blobs"]["eye.L"] = {
+        "at": "head", "offset": [0.049, -0.066, 0.015],
+        "size": [0.014, 0.015, 0.014], "part": "eyes",
+    }
+    spec["parts"] = {"eyes": {"color": [0.058, 0.037, 0.026],
+                              "roughness": 0.30, "rig_bone": "neck_03"}}
     chains = {
         "spine": {"joints": ["pelvis", "chest"]},
         "neck": {"from": "spine", "joints": ["chest", "neck", "head", "snout"]},
@@ -27,10 +38,11 @@ def main():
                 "from": "spine", "joints": [f"{j}.{side}" for j in joints]
             }
     spec["rig"] = {"type": "chains", "root": "pelvis", "chains": chains}
-    print(put_model("fox", spec, note="Upstream fox with custom quadruped export rig"))
+    print(put_model("fox", spec, note="Upstream fox with refined eye geometry and quadruped export rig"))
     print(export_asset("fox", str(args.output.resolve()), triangles=18000,
                        texture=512, resolution=192, preview=False,
                        rig=True, correctives=False))
+    add_gaits(args.output / "fox.glb")
 
 
 if __name__ == "__main__":

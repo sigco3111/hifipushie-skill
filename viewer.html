@@ -11,10 +11,45 @@ main { width: min(calc(100% - 2rem), 1000px); margin: 2rem auto; }
 p { color: #ccd2d8; line-height: 1.55; }
 model-viewer { width: 100%; height: clamp(320px, 65vh, 660px); background: radial-gradient(ellipse, #708394, #374652); border-radius: 12px; }
 a { color: #ffd599; }
+.controls { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; margin:.9rem 0; }
+button { font: inherit; color:inherit; background:#2e3a44; border:1px solid #667e8e; border-radius:8px; padding:.45rem .9rem; cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+button[aria-pressed="true"] { color:#1e252b; background:#ffd599; border-color:#ffd599; }
+output { color:#ccd2d8; margin-left:.35rem; }
 </style>
 <main>
-<header><h1>4족 여우</h1><p>hifipushie GLB 테스트 · 삼각형 18,000개 · 조인트 27개 · 내장 애니메이션 없음</p></header>
-<model-viewer src="fox.glb" alt="회전해서 볼 수 있는 회백색 4족 여우 모델" camera-controls touch-action="pan-y" camera-orbit="48deg 78deg auto" shadow-intensity="0.8" exposure="1.0"></model-viewer>
+<header><h1>4족 여우</h1><p>hifipushie GLB 테스트 · 삼각형 18,000개 · 조인트 27개 · 걷기와 달리기</p></header>
+<model-viewer src="fox.glb" alt="회전해서 볼 수 있는 회백색 4족 여우 모델" camera-controls interaction-prompt="none" touch-action="pan-y" camera-orbit="64deg 78deg auto" shadow-intensity="0.8" exposure="1.0"></model-viewer>
+<div class="controls" role="group" aria-label="애니메이션 재생">
+  <button type="button" data-clip="Walk" aria-pressed="false" disabled>걷기</button>
+  <button type="button" data-clip="Run" aria-pressed="false" disabled>달리기</button>
+  <button type="button" id="pause" disabled>일시정지</button>
+  <output id="status" aria-live="polite">모델 불러오는 중</output>
+</div>
 <p>드래그로 회전 · 스크롤로 확대 · <a href="fox.glb" download>GLB 받기</a></p>
 </main>
 </html>
+<script type="module">
+const model = document.querySelector('model-viewer');
+const clips = [...document.querySelectorAll('[data-clip]')];
+const pause = document.querySelector('#pause');
+const status = document.querySelector('#status');
+model.addEventListener('load', () => {
+  for (const button of clips) button.disabled = !model.availableAnimations.includes(button.dataset.clip);
+  status.textContent = '정지 자세';
+});
+model.addEventListener('error', () => { status.textContent = '모델을 불러오지 못했습니다.'; });
+for (const button of clips) button.addEventListener('click', () => {
+  for (const other of clips) other.setAttribute('aria-pressed', String(other === button));
+  model.animationName = button.dataset.clip;
+  model.currentTime = 0;
+  model.play({ repetitions: Infinity });
+  pause.disabled = false;
+  status.textContent = `${button.textContent} 재생 중`;
+});
+pause.addEventListener('click', () => {
+  model.pause();
+  pause.disabled = true;
+  status.textContent = '일시정지';
+});
+</script>
